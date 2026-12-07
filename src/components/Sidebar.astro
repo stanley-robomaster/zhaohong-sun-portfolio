@@ -1,0 +1,18 @@
+---
+interface Props {
+  active: 'about' | 'thoughts' | 'projects' | 'images';
+}
+
+const { active } = Astro.props;
+const isHome = active === 'about';
+---
+<aside class="sidebar">
+  <a class="identity" href={isHome ? '#top' : '/'} aria-label={isHome ? 'Back to top' : 'Back to about'}>Zhaohong Sun</a>
+  <nav aria-label="Main navigation">
+    <a class={active === 'about' ? 'active' : undefined} href="/">about</a>
+    <a class={active === 'thoughts' ? 'active' : undefined} href="/thoughts/">thoughts</a>
+    <a class={active === 'projects' ? 'active' : undefined} href="/projects/">projects</a>
+    <a class={active === 'images' ? 'active' : undefined} href="/images/">images</a>
+  </nav>
+  <span class="side-note">UIUC / 2026</span>
+</aside>
