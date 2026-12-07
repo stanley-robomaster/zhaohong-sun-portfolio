@@ -1,0 +1,51 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { formatDate, getVisibleThoughts, thoughtSlug, thoughtUrl, type Thought } from '../../lib/thoughts';
+
+interface Props {
+  post: Thought;
+  previous: Thought | null;
+  next: Thought | null;
+}
+
+export const getStaticPaths = (async () => {
+  const posts = await getVisibleThoughts();
+  return posts.map((post, index) => ({
+    params: { slug: thoughtSlug(post) },
+    props: {
+      post,
+      previous: posts[index + 1] ?? null,
+      next: posts[index - 1] ?? null,
+    },
+  }));
+}) satisfies GetStaticPaths;
+
+const { post, previous, next } = Astro.props;
+const { Content } = await render(post);
+const lang = post.data.lang === 'en' ? 'en' : 'zh-CN';
+const date = formatDate(post.data.date);
+---
+<BaseLayout
+  title={post.data.title + ' — Zhaohong Sun'}
+  description={post.data.description ?? post.data.title}
+  active="thoughts"
+  lang={lang}
+  wide={true}
+>
+  <article class="thought-article" lang={lang}>
+    <header class="thought-article-header">
+      <h1>{post.data.title}</h1>
+      <time datetime={date}>{date}</time>
+    </header>
+    <div class="article-body"><Content /></div>
+  </article>
+  <nav class="article-navigation" aria-label="Article navigation">
+    <a href="/thoughts/">← 返回全部文章</a>
+    <div class="article-adjacent">
+      {previous && <a href={thoughtUrl(previous)}>← 上一篇：{previous.data.title}</a>}
+      {next && <a href={thoughtUrl(next)}>下一篇：{next.data.title} →</a>}
+    </div>
+  </nav>
+</BaseLayout>

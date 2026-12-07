@@ -1,5 +1,9 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import ThoughtListItem from "../components/ThoughtListItem.astro";
+import { getVisibleThoughts } from "../lib/thoughts";
+
+const recentThoughts = (await getVisibleThoughts()).slice(0, 3);
 ---
 <BaseLayout title={"Zhaohong Sun"} description={"Zhaohong Sun — freshman Mathematics major at UIUC."} active="about">
         <section id="about" class="intro">
@@ -11,6 +15,17 @@ import BaseLayout from "../layouts/BaseLayout.astro";
         <section id="thoughts" class="section thoughts">
           <p class="section-label">A working idea</p>
           <p>Mathematics teaches me to look closely. Building teaches me to make those observations tangible. I am exploring how the two can meet in software, creative coding, and experiments with AI.</p>
+        </section>
+
+        <section id="latest-thoughts" class="section latest-thoughts">
+          <p class="section-label">Latest thoughts</p>
+          {recentThoughts.length > 0 ? (
+            <div class="thought-list">
+              {recentThoughts.map((post) => <ThoughtListItem post={post} />)}
+            </div>
+          ) : (
+            <p class="empty-thoughts">No articles yet.</p>
+          )}
         </section>
 
         <section class="section links">

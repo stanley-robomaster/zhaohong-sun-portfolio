@@ -1,0 +1,20 @@
+---
+import { formatDate, thoughtUrl, type Thought } from '../lib/thoughts';
+
+interface Props {
+  post: Thought;
+}
+
+const { post } = Astro.props;
+const date = formatDate(post.data.date);
+---
+<a class="list-item thought-list-item" href={thoughtUrl(post)}>
+  <span class="thought-list-copy">
+    <span class="thought-list-title">
+      {post.data.title}
+      {post.data.lang === 'en' && <span class="thought-lang-badge">EN</span>}
+    </span>
+    {post.data.description && <span class="thought-list-description">{post.data.description}</span>}
+  </span>
+  <time datetime={date}>{date}</time>
+</a>

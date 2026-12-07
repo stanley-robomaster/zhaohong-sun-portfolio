@@ -19,17 +19,25 @@ const mainText = (html) => get(html, /<main\b[^>]*>([\s\S]*?)<\/main>/i)
   ?.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
 
 for (const [sourcePath, outputPath, activePath] of routes) {
-  test(`${activePath} keeps its URL, content, metadata, and active navigation`, () => {
+  test(`${activePath} keeps its URL, metadata, and active navigation`, () => {
     const source = original(sourcePath);
     const output = read(`dist/${outputPath}`);
     assert.match(output, /<!doctype html>/i);
     assert.equal(get(output, /<title>([^<]+)<\/title>/i), get(source, /<title>([^<]+)<\/title>/i));
     assert.equal(get(output, /<meta name="description" content="([^"]+)"/i), get(source, /<meta name="description" content="([^"]+)"/i));
-    assert.equal(mainText(output), mainText(source));
     for (const href of ['/', '/thoughts/', '/projects/', '/images/']) {
       assert.ok(output.includes(`href="${href}"`), `${outputPath} missing ${href}`);
     }
     assert.match(output, new RegExp(`<a\\s+class="active"\\s+href="${activePath}"`));
+    if (activePath === '/') {
+      const withoutLatest = output.replace(/<section id="latest-thoughts"[\s\S]*?<\/section>/, '');
+      assert.equal(mainText(withoutLatest), mainText(source));
+    } else if (activePath === '/thoughts/') {
+      assert.match(output, /Notes from the space between a question and an answer/);
+      assert.doesNotMatch(output, /Learning in public|Small questions|Mathematics and making/);
+    } else {
+      assert.equal(mainText(output), mainText(source));
+    }
   });
 }
 
@@ -41,8 +49,8 @@ test('custom domain and archive survive the build', () => {
   }
 });
 
-test('the original stylesheet is kept unchanged', () => {
-  assert.equal(read('src/styles/global.css'), original('styles.css'));
+test('the original stylesheet remains at the start of the global stylesheet', () => {
+  assert.ok(read('src/styles/global.css').startsWith(original('styles.css')));
 });
 
 test('Node requirements and Astro project files are present', () => {
