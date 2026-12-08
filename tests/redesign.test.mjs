@@ -61,6 +61,8 @@ test('404 keeps a photo and a clear way home', () => {
   assert.match(html, /This page took the scenic route\./);
   assert.match(html, /<a[^>]+href="\/"[^>]*>Back to home<\/a>/);
   assert.match(html, /<picture>.*?<img[^>]+alt="[^"]+"/);
+  assert.match(html, /<link rel="canonical" href="https:\/\/sunzhaohong\.com\/404\.html"/);
+  assert.match(html, /<meta property="og:url" content="https:\/\/sunzhaohong\.com\/404\.html"/);
 });
 
 test('favicon, initial hero loading, and lazy secondary photographs are present', () => {

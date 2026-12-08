@@ -15,13 +15,14 @@ interface Props {
   shareImage?: ImageMetadata;
   shareImageAlt?: string;
   socialType?: 'website' | 'article';
+  canonicalPath?: string;
 }
 
-const { title, description, active, lang = 'en', wide = false, gallery = false, shareImage, shareImageAlt, socialType = 'website' } = Astro.props;
+const { title, description, active, lang = 'en', wide = false, gallery = false, shareImage, shareImageAlt, socialType = 'website', canonicalPath } = Astro.props;
 const isHome = active === 'about';
 const fallbackPhoto = photoSeries[0].hero;
 const siteUrl = Astro.site ?? Astro.url;
-const pageUrl = new URL(Astro.url.pathname, siteUrl).href;
+const pageUrl = new URL(canonicalPath ?? Astro.url.pathname, siteUrl).href;
 const imageUrl = shareImage
   ? new URL((await getImage({ src: shareImage, width: 1200, height: 630, fit: 'cover', format: 'jpeg' })).src, siteUrl).href
   : new URL('/social-default.jpg', siteUrl).href;
