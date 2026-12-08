@@ -1,0 +1,18 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ThoughtListItem from '../../components/ThoughtListItem.astro';
+import { getVisibleThoughts } from '../../lib/thoughts';
+
+const posts = await getVisibleThoughts();
+---
+<BaseLayout title="Thoughts — Zhaohong Sun" description="Thoughts by Zhaohong Sun." active="thoughts">
+  <h1>Thoughts</h1>
+  <p class="lede">Notes from the space between a question and an answer.</p>
+  {posts.length > 0 ? (
+    <div class="thought-list">
+      {posts.map((post) => <ThoughtListItem post={post} />)}
+    </div>
+  ) : (
+    <p class="empty-thoughts">No articles yet.</p>
+  )}
+</BaseLayout>

@@ -1,0 +1,84 @@
+---
+import { Picture } from "astro:assets";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import ThoughtListItem from "../components/ThoughtListItem.astro";
+import { getVisibleThoughts } from "../lib/thoughts";
+import { photoSeries } from "../lib/photos";
+
+const recentThoughts = (await getVisibleThoughts()).slice(0, 3);
+const heroSeries = photoSeries[0];
+const recentPhotos = photoSeries.flatMap((series) => series.photos.map((photo) => ({ series, photo }))).slice(0, 4);
+---
+<BaseLayout title={"Zhaohong Sun"} description={"Zhaohong Sun — freshman Mathematics major at UIUC."} active="about">
+        {heroSeries && (
+          <figure id="home-hero" class="home-hero">
+            <Picture
+              src={heroSeries.hero.image}
+              formats={['avif', 'webp']}
+              fallbackFormat="webp"
+              widths={[480, 960, 1600]}
+              sizes="(max-width: 680px) calc(100vw - 40px), 560px"
+              width={heroSeries.hero.image.width}
+              height={heroSeries.hero.image.height}
+              alt={heroSeries.hero.caption}
+              loading="eager"
+              fetchpriority="high"
+              decoding="async"
+              data-photo-reveal
+            />
+            <figcaption>{heroSeries.location} · {heroSeries.date.slice(0, 4)}</figcaption>
+          </figure>
+        )}
+
+        <section id="about" class="intro">
+          <h1>Zhaohong Sun</h1>
+          <p>I am a freshman Mathematics major at the <a href="https://illinois.edu/">University of Illinois Urbana-Champaign</a>. I am interested in the space between precise questions and useful, human-centered tools.</p>
+          <p>I want AI to do what it is best at, so that humans can spend more time on what they are interested in. This site is a record of what I am learning, making, and wondering about along the way.</p>
+        </section>
+
+        <section id="thoughts" class="section thoughts">
+          <p class="section-label">A working idea</p>
+          <p>Mathematics teaches me to look closely. Building teaches me to make those observations tangible. I am exploring how the two can meet in software, creative coding, and experiments with AI.</p>
+        </section>
+
+        <section id="latest-thoughts" class="section latest-thoughts">
+          <p class="section-label">Latest thoughts</p>
+          {recentThoughts.length > 0 ? (
+            <div class="thought-list">
+              {recentThoughts.map((post) => <ThoughtListItem post={post} />)}
+            </div>
+          ) : (
+            <p class="empty-thoughts">No articles yet.</p>
+          )}
+        </section>
+
+        {recentPhotos.length > 0 && (
+          <section id="recent-photographs" class="section recent-photographs">
+            <p class="section-label">Recent photographs</p>
+            <div class="recent-photo-row">
+              {recentPhotos.map(({ series, photo }) => (
+                <a href="/images/" aria-label={`View photographs from ${series.title_en}: ${photo.caption}`}>
+                  <Picture
+                    src={photo.image}
+                    formats={['avif', 'webp']}
+                    fallbackFormat="webp"
+                    widths={[240, 480, 960]}
+                    sizes="(max-width: 680px) calc((100vw - 64px) / 4), 130px"
+                    width={photo.image.width}
+                    height={photo.image.height}
+                    alt={photo.caption}
+                    loading="lazy"
+                    decoding="async"
+                    data-photo-reveal
+                  />
+                </a>
+              ))}
+            </div>
+          </section>
+        )}
+
+        <section class="section links">
+          <p class="section-label">Elsewhere</p>
+          <p>Find the code behind this site on <a href="https://github.com/stanley-robomaster/zhaohong-sun-portfolio">GitHub</a>.</p>
+        </section>
+</BaseLayout>

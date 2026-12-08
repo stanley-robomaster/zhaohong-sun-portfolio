@@ -1,0 +1,54 @@
+---
+import { Picture } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PhotoLightbox from '../../components/PhotoLightbox.astro';
+import { photoSeries } from '../../lib/photos';
+
+const wallSizes = '(max-width: 680px) calc(100vw - 40px), (max-width: 1050px) calc((100vw - 260px) / 2), 330px';
+---
+<BaseLayout title="Images — Zhaohong Sun" description="Images and visual experiments by Zhaohong Sun." active="images" gallery>
+  <header class="gallery-intro">
+    <h1>Images</h1>
+    <p class="lede">Photographs from the places I have visited. Each series follows a place and a season.</p>
+  </header>
+
+  {photoSeries.map((series) => (
+    <section class="photo-series" aria-labelledby={`series-${series.slug}`}>
+      <header class="photo-series-header">
+        <div>
+          <h2 id={`series-${series.slug}`}>{series.title}</h2>
+          <p class="photo-series-english">{series.title_en}</p>
+        </div>
+        <p class="photo-series-meta">{series.location} <span aria-hidden="true">·</span> {series.dateLabel}</p>
+      </header>
+      <p class="photo-series-description">{series.description}</p>
+      <div class="photo-wall">
+        {series.photos.map((photo, index) => (
+          <button
+            class="photo-tile"
+            type="button"
+            data-lightbox-item={index + 1}
+            data-series={series.slug}
+            data-caption={photo.caption}
+            aria-label={`Open photograph ${index + 1} of ${series.photos.length}: ${photo.caption}`}
+          >
+            <Picture
+              src={photo.image}
+              formats={['avif', 'webp']}
+              fallbackFormat="webp"
+              widths={[480, 960, 1600]}
+              sizes={wallSizes}
+              width={photo.image.width}
+              height={photo.image.height}
+              alt={photo.caption}
+              loading="lazy"
+              decoding="async"
+              data-photo-reveal
+            />
+          </button>
+        ))}
+      </div>
+    </section>
+  ))}
+  <PhotoLightbox />
+</BaseLayout>
