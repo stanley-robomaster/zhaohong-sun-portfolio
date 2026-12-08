@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync, readdirSync, cpSync, mkdtempSync, symlinkSync, writeFileSync, rmSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync, cpSync, mkdtempSync, writeFileSync, rmSync, constants } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
@@ -84,10 +84,18 @@ test('a published article reaches pages and feeds, and keeps its image', () => {
     for (const name of ['src', 'public', 'scripts', 'astro.config.mjs', 'tsconfig.json', 'package.json']) {
       cpSync(resolve(root, name), join(temporary, name), { recursive: true });
     }
-    symlinkSync(resolve(root, 'node_modules'), join(temporary, 'node_modules'), 'dir');
+    cpSync(resolve(root, 'node_modules'), join(temporary, 'node_modules'), {
+      recursive: true,
+      mode: constants.COPYFILE_FICLONE,
+      filter: (source) => !source.includes('/node_modules/.astro/'),
+    });
     writeFileSync(
       join(temporary, 'src/content/thoughts/published-test.md'),
       '---\ntitle: Published test post\ndate: 2026-12-08\ndescription: A temporary production test.\ncover: ./sample-image.jpg\n---\n\n![Published test image](./sample-image.jpg)\n',
+    );
+    writeFileSync(
+      join(temporary, 'src/content/thoughts/without-cover.md'),
+      '---\ntitle: Without cover\ndate: 2026-12-07\ndescription: A post without a cover image.\n---\n\nA second post.\n',
     );
     const build = spawnSync('npm', ['run', 'build'], {
       cwd: temporary,
@@ -103,6 +111,9 @@ test('a published article reaches pages and feeds, and keeps its image', () => {
     assert.match(output('index.html'), /Published test post/);
     assert.match(output('rss.xml'), /Published test post/);
     assert.match(output('sitemap-0.xml'), /thoughts\/published-test\//);
+    assert.match(article, /<meta property="og:type" content="article"/);
+    assert.match(article, /<meta property="og:image" content="https:\/\/sunzhaohong\.com\/_astro\/sample-image\.[^"]+"/);
+    assert.match(output('thoughts/without-cover/index.html'), /<meta property="og:image" content="https:\/\/sunzhaohong\.com\/social-default\.jpg"/);
     const imageAssets = readdirSync(join(temporary, 'dist/_astro')).filter((name) => name.includes('sample-image'));
     assert.ok(imageAssets.length > 0, 'Published image was pruned');
     assert.ok(imageAssets.some((name) => article.includes(name)), 'Published image is not linked from article');

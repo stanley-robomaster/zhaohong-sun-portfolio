@@ -25,10 +25,10 @@ for (const [sourcePath, outputPath, activePath] of routes) {
     assert.match(output, /<!doctype html>/i);
     assert.equal(get(output, /<title>([^<]+)<\/title>/i), get(source, /<title>([^<]+)<\/title>/i));
     assert.equal(get(output, /<meta name="description" content="([^"]+)"/i), get(source, /<meta name="description" content="([^"]+)"/i));
-    for (const href of ['/', '/thoughts/', '/projects/', '/images/']) {
+    for (const href of ['/', '/thoughts/', '/images/']) {
       assert.ok(output.includes(`href="${href}"`), `${outputPath} missing ${href}`);
     }
-    assert.match(output, new RegExp(`<a\\s+class="active"\\s+href="${activePath}"`));
+    if (activePath !== '/projects/') assert.match(output, new RegExp(`<a\\s+class="active"\\s+href="${activePath}"`));
     if (activePath === '/') {
       assert.match(output, /I am a freshman Mathematics major/);
       assert.match(output, /I want AI to do what it is best at/);
@@ -49,13 +49,20 @@ for (const [sourcePath, outputPath, activePath] of routes) {
 test('custom domain and archive survive the build', () => {
   assert.equal(read('public/CNAME'), original('CNAME'));
   assert.equal(read('dist/CNAME'), original('CNAME'));
-  for (const name of ['index.html', 'styles.css', 'script.js']) {
+  const archive = read('dist/archive/previous-portfolio-2026/index.html');
+  assert.equal(
+    archive.replace(/<head>[\s\S]*?<\/head>/, ''),
+    original('archive/previous-portfolio-2026/index.html').replace(/<head>[\s\S]*?<\/head>/, ''),
+  );
+  for (const name of ['styles.css', 'script.js']) {
     assert.equal(read(`dist/archive/previous-portfolio-2026/${name}`), original(`archive/previous-portfolio-2026/${name}`));
   }
 });
 
-test('the original stylesheet remains at the start of the global stylesheet', () => {
-  assert.ok(read('src/styles/global.css').startsWith(original('styles.css')));
+test('the compact two-column layout remains', () => {
+  const css = read('src/styles/global.css');
+  assert.match(css, /grid-template-columns:\s*150px minmax\(0, 560px\)/);
+  assert.match(css, /width:\s*min\(100% - 64px, 980px\)/);
 });
 
 test('Node requirements and Astro project files are present', () => {

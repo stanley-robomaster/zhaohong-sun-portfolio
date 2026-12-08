@@ -1,0 +1,29 @@
+---
+import { Picture } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import kyotoOverlook from '../photos/2025-japan/kyoto-city-overlook.jpg';
+---
+<BaseLayout title="Page not found — Zhaohong Sun" description="This page took the scenic route. Return to Zhaohong Sun's homepage." active="none">
+  <figure class="not-found-photo">
+    <Picture
+      src={kyotoOverlook}
+      formats={['avif', 'webp']}
+      fallbackFormat="webp"
+      widths={[480, 960, 1600]}
+      sizes="(max-width: 680px) calc(100vw - 40px), 560px"
+      width={kyotoOverlook.width}
+      height={kyotoOverlook.height}
+      alt="A view across Kyoto from above"
+      loading="lazy"
+      decoding="async"
+      data-photo-reveal
+    />
+    <figcaption>Kyoto, Japan · 2025</figcaption>
+  </figure>
+  <section class="not-found-copy">
+    <p class="section-label">A small detour</p>
+    <h1>404</h1>
+    <p>This page took the scenic route.</p>
+    <a href="/">Back to home</a>
+  </section>
+</BaseLayout>

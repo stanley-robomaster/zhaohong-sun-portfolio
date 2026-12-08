@@ -1,13 +1,16 @@
-const dialog = document.querySelector<HTMLDialogElement>('#photo-lightbox');
-const imageMount = document.querySelector<HTMLElement>('#lightbox-image');
-const caption = document.querySelector<HTMLElement>('#lightbox-caption');
-const count = document.querySelector<HTMLElement>('#lightbox-count');
-const previous = document.querySelector<HTMLButtonElement>('#lightbox-prev');
-const next = document.querySelector<HTMLButtonElement>('#lightbox-next');
-const closeButton = document.querySelector<HTMLButtonElement>('.lightbox-close');
-const triggers = [...document.querySelectorAll<HTMLButtonElement>('[data-lightbox-item]')];
+function initLightbox() {
+  const dialog = document.querySelector<HTMLDialogElement>('#photo-lightbox');
+  if (!dialog || dialog.dataset.lightboxReady === 'true') return;
+  const imageMount = document.querySelector<HTMLElement>('#lightbox-image');
+  const caption = document.querySelector<HTMLElement>('#lightbox-caption');
+  const count = document.querySelector<HTMLElement>('#lightbox-count');
+  const previous = document.querySelector<HTMLButtonElement>('#lightbox-prev');
+  const next = document.querySelector<HTMLButtonElement>('#lightbox-next');
+  const closeButton = document.querySelector<HTMLButtonElement>('.lightbox-close');
+  const triggers = [...document.querySelectorAll<HTMLButtonElement>('[data-lightbox-item]')];
 
-if (dialog && imageMount && caption && count && previous && next && closeButton) {
+if (imageMount && caption && count && previous && next && closeButton) {
+  dialog.dataset.lightboxReady = 'true';
   let group: HTMLButtonElement[] = [];
   let current = 0;
   let origin: HTMLButtonElement | null = null;
@@ -22,6 +25,8 @@ if (dialog && imageMount && caption && count && previous && next && closeButton)
     if (image) {
       image.loading = 'eager';
       image.sizes = '100vw';
+      image.classList.remove('photo-pending');
+      image.removeAttribute('data-photo-reveal');
     }
     for (const source of picture.querySelectorAll('source')) source.sizes = '100vw';
     imageMount!.replaceChildren(picture);
@@ -81,7 +86,11 @@ if (dialog && imageMount && caption && count && previous && next && closeButton)
 
   dialog.addEventListener('close', () => {
     imageMount.replaceChildren();
-    origin?.focus();
+    if (origin?.isConnected) origin.focus();
     origin = null;
   });
 }
+}
+
+document.addEventListener('astro:page-load', initLightbox);
+initLightbox();

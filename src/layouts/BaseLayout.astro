@@ -1,29 +1,65 @@
 ---
 import '../styles/global.css';
+import { getImage } from 'astro:assets';
+import { ClientRouter } from 'astro:transitions';
 import Sidebar from '../components/Sidebar.astro';
+import { photoSeries } from '../lib/photos';
 
 interface Props {
   title: string;
   description: string;
-  active: 'about' | 'thoughts' | 'projects' | 'images';
+  active: 'about' | 'thoughts' | 'projects' | 'images' | 'none';
   lang?: 'zh-CN' | 'en';
   wide?: boolean;
   gallery?: boolean;
+  shareImage?: ImageMetadata;
+  shareImageAlt?: string;
+  socialType?: 'website' | 'article';
 }
 
-const { title, description, active, lang = 'en', wide = false, gallery = false } = Astro.props;
+const { title, description, active, lang = 'en', wide = false, gallery = false, shareImage, shareImageAlt, socialType = 'website' } = Astro.props;
 const isHome = active === 'about';
+const fallbackPhoto = photoSeries[0].hero;
+const siteUrl = Astro.site ?? Astro.url;
+const pageUrl = new URL(Astro.url.pathname, siteUrl).href;
+const imageUrl = shareImage
+  ? new URL((await getImage({ src: shareImage, width: 1200, height: 630, fit: 'cover', format: 'jpeg' })).src, siteUrl).href
+  : new URL('/social-default.jpg', siteUrl).href;
 ---
 <!doctype html>
 <html lang={lang}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script is:inline>
+      try {
+        const saved = localStorage.getItem('zhaohong-theme');
+        document.documentElement.dataset.theme = saved === 'light' || saved === 'dark'
+          ? saved
+          : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      } catch {
+        document.documentElement.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+    </script>
     <meta name="description" content={description} />
     <title>{title}</title>
+    <link rel="canonical" href={pageUrl} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="alternate" type="application/rss+xml" title="Zhaohong Sun — Thoughts" href="/rss.xml" />
+    <meta property="og:type" content={socialType} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={pageUrl} />
+    <meta property="og:image" content={imageUrl} />
+    <meta property="og:image:alt" content={shareImageAlt ?? fallbackPhoto.caption} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={imageUrl} />
+    <meta name="twitter:image:alt" content={shareImageAlt ?? fallbackPhoto.caption} />
+    <ClientRouter />
   </head>
-  <body>
+  <body class={gallery ? 'gallery-page' : undefined}>
     <div class={gallery ? 'shell shell-gallery' : wide ? 'shell shell-article' : 'shell'}>
       <Sidebar active={active} />
       <main id={isHome ? 'top' : undefined} class={isHome ? 'content' : 'content page-list'}>
@@ -37,5 +73,9 @@ const isHome = active === 'about';
         )}
       </main>
     </div>
+    <script>
+      import '../scripts/theme';
+      import '../scripts/photo-reveal';
+    </script>
   </body>
 </html>
