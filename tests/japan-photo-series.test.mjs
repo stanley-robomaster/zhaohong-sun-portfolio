@@ -30,8 +30,9 @@ const expected = [
 
 test('2025 Japan series matches its 22 captioned photos and fifth hero', async () => {
   const series = JSON.parse(await readFile(new URL('series.json', photoDir), 'utf8'));
-  assert.equal(series.hero, expected[4][0]);
-  assert.deepEqual(series.photos, expected.map(([file, caption]) => ({ file, caption })));
+  assert.equal(series.photos[4].hero, true);
+  assert.equal(series.photos.filter((photo) => photo.hero === true).length, 1);
+  assert.deepEqual(series.photos.map(({ file, caption }) => ({ file, caption })), expected.map(([file, caption]) => ({ file, caption })));
 
   const files = (await readdir(photoDir)).filter((file) => file.endsWith('.jpg')).sort();
   assert.deepEqual(files, expected.map(([file]) => file).sort());

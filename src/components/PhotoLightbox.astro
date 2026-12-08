@@ -1,0 +1,17 @@
+<dialog id="photo-lightbox" class="photo-lightbox" aria-label="Photograph viewer">
+  <div class="lightbox-shell">
+    <button class="lightbox-close" type="button" aria-label="Close photograph viewer">Close <span aria-hidden="true">×</span></button>
+    <div class="lightbox-stage">
+      <button class="lightbox-arrow" id="lightbox-prev" type="button" aria-label="Previous photograph" title="Previous photograph">‹</button>
+      <div id="lightbox-image" class="lightbox-image"></div>
+      <button class="lightbox-arrow" id="lightbox-next" type="button" aria-label="Next photograph" title="Next photograph">›</button>
+    </div>
+    <div class="lightbox-footer">
+      <p id="lightbox-caption"></p>
+      <span id="lightbox-count" aria-live="polite"></span>
+    </div>
+  </div>
+</dialog>
+<script>
+  import '../scripts/lightbox';
+</script>

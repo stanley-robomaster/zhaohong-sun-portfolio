@@ -8,9 +8,10 @@ interface Props {
   active: 'about' | 'thoughts' | 'projects' | 'images';
   lang?: 'zh-CN' | 'en';
   wide?: boolean;
+  gallery?: boolean;
 }
 
-const { title, description, active, lang = 'en', wide = false } = Astro.props;
+const { title, description, active, lang = 'en', wide = false, gallery = false } = Astro.props;
 const isHome = active === 'about';
 ---
 <!doctype html>
@@ -23,7 +24,7 @@ const isHome = active === 'about';
     <link rel="alternate" type="application/rss+xml" title="Zhaohong Sun — Thoughts" href="/rss.xml" />
   </head>
   <body>
-    <div class={wide ? 'shell shell-article' : 'shell'}>
+    <div class={gallery ? 'shell shell-gallery' : wide ? 'shell shell-article' : 'shell'}>
       <Sidebar active={active} />
       <main id={isHome ? 'top' : undefined} class={isHome ? 'content' : 'content page-list'}>
         <slot />

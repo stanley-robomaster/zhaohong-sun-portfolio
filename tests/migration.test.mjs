@@ -30,11 +30,16 @@ for (const [sourcePath, outputPath, activePath] of routes) {
     }
     assert.match(output, new RegExp(`<a\\s+class="active"\\s+href="${activePath}"`));
     if (activePath === '/') {
-      const withoutLatest = output.replace(/<section id="latest-thoughts"[\s\S]*?<\/section>/, '');
-      assert.equal(mainText(withoutLatest), mainText(source));
+      assert.match(output, /I am a freshman Mathematics major/);
+      assert.match(output, /I want AI to do what it is best at/);
+      assert.match(output, /A working idea/);
+      assert.match(output, /Elsewhere/);
     } else if (activePath === '/thoughts/') {
       assert.match(output, /Notes from the space between a question and an answer/);
       assert.doesNotMatch(output, /Learning in public|Small questions|Mathematics and making/);
+    } else if (activePath === '/images/') {
+      assert.match(output, /<h1>Images<\/h1>/);
+      assert.doesNotMatch(output, /Images coming soon/);
     } else {
       assert.equal(mainText(output), mainText(source));
     }

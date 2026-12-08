@@ -100,3 +100,65 @@ h1 { font-size: 16px; line-height: 1.4; font-weight: 650; letter-spacing: -.02em
   .thought-list-item time { padding-top: 0; }
   .thought-article-header { margin-bottom: 34px; }
 }
+
+/* Photography */
+.shell-gallery { width: min(100% - 64px, 1220px); grid-template-columns: 150px minmax(0, 1fr); column-gap: 50px; }
+.home-hero { margin: 0 0 42px; }
+.home-hero picture, .home-hero img { display: block; width: 100%; height: auto; }
+.home-hero figcaption { margin-top: 9px; color: var(--muted); font-size: 11px; line-height: 1.5; }
+.recent-photographs { margin-top: 78px; }
+.recent-photo-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; align-items: start; }
+.recent-photo-row a { display: block; min-width: 0; }
+.recent-photo-row picture, .recent-photo-row img { display: block; width: 100%; height: auto; }
+.recent-photo-row a:hover img, .recent-photo-row a:focus-visible img { opacity: .8; }
+.gallery-intro .lede { max-width: 42em; margin-bottom: 64px; }
+.photo-series { border-top: 1px solid var(--rule); padding-top: 24px; margin-bottom: 92px; }
+.photo-series-header { display: flex; align-items: baseline; justify-content: space-between; gap: 18px 30px; }
+.photo-series-header h2 { font-size: 22px; line-height: 1.35; font-weight: 600; letter-spacing: -.025em; margin-bottom: 2px; }
+.photo-series-english, .photo-series-meta, .photo-series-description { color: var(--muted); font-size: 13px; line-height: 1.5; }
+.photo-series-english { margin: 0; }
+.photo-series-meta { margin: 0; text-align: right; }
+.photo-series-description { margin: 18px 0 25px; max-width: 42em; }
+.photo-wall { columns: 3; column-gap: 10px; }
+.photo-tile { display: block; width: 100%; padding: 0; margin: 0 0 10px; border: 0; background: transparent; cursor: zoom-in; break-inside: avoid; text-align: left; }
+.photo-tile picture, .photo-tile img { display: block; width: 100%; height: auto; }
+.photo-tile:hover img, .photo-tile:focus-visible img { opacity: .85; }
+.photo-tile:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.photo-lightbox { position: fixed; inset: 0; width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; background: #111317; color: #f7f7f4; overflow: hidden; }
+.photo-lightbox::backdrop { background: #111317; }
+.lightbox-shell { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; width: 100%; height: 100%; padding: 16px 22px 18px; }
+.lightbox-close, .lightbox-arrow { border: 0; background: transparent; color: inherit; cursor: pointer; }
+.lightbox-close { justify-self: end; padding: 5px 8px; font: 12px/1.5 var(--sans); }
+.lightbox-close span { margin-left: 12px; font-size: 24px; vertical-align: middle; }
+.lightbox-stage { display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; align-items: center; min-height: 0; }
+.lightbox-arrow { height: 70px; font: 40px/1 var(--serif); }
+.lightbox-arrow:disabled { opacity: .25; cursor: default; }
+.lightbox-image { display: grid; place-items: center; min-width: 0; min-height: 0; height: 100%; }
+.lightbox-image picture { display: grid; place-items: center; max-width: 100%; max-height: 100%; }
+.lightbox-image img { display: block; width: auto; height: auto; max-width: 100%; max-height: calc(100dvh - 128px); object-fit: contain; }
+.lightbox-footer { display: flex; justify-content: space-between; gap: 20px; align-items: baseline; min-height: 25px; font-size: 12px; line-height: 1.5; }
+.lightbox-footer p { margin: 0; }
+.lightbox-footer span { flex: none; color: #b7b9bd; }
+.photo-lightbox button:focus-visible { outline: 2px solid #f7f7f4; outline-offset: 2px; }
+@media (max-width: 1050px) {
+  .photo-wall { columns: 2; }
+  .photo-series-header { display: block; }
+  .photo-series-meta { margin-top: 10px; text-align: left; }
+}
+@media (max-width: 680px) {
+  .shell-gallery { width: min(100% - 40px, 560px); display: block; }
+  .home-hero { margin-bottom: 35px; }
+  .recent-photographs { margin-top: 66px; }
+  .recent-photo-row { gap: 5px; }
+  .gallery-intro .lede { margin-bottom: 48px; }
+  .photo-series { margin-bottom: 68px; }
+  .photo-wall { columns: 1; }
+  .lightbox-shell { padding: 12px 8px 15px; }
+  .lightbox-stage { grid-template-columns: 35px minmax(0, 1fr) 35px; }
+  .lightbox-arrow { font-size: 32px; }
+  .lightbox-image img { max-height: calc(100dvh - 112px); }
+  .lightbox-footer { padding: 0 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .photo-tile img, .recent-photo-row img { transition: none; }
+}

@@ -1,5 +1,10 @@
 {
-  "hero": "sunset-roller-coaster.jpg",
+  "title": "日本 · 2025 夏",
+  "title_en": "Japan, Summer 2025",
+  "date": "2025-06",
+  "location": "Osaka · Kobe · Kyoto, Japan",
+  "description": "Photographs from Osaka, Kobe, and Kyoto in June 2025.",
+  "cover": "sunset-roller-coaster.jpg",
   "photos": [
     {
       "file": "usj-hogwarts-castle.jpg",
@@ -19,7 +24,8 @@
     },
     {
       "file": "sunset-roller-coaster.jpg",
-      "caption": "日落和过山车"
+      "caption": "日落和过山车",
+      "hero": true
     },
     {
       "file": "kobe-harbor.jpg",

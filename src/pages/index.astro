@@ -1,11 +1,33 @@
 ---
+import { Picture } from "astro:assets";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import ThoughtListItem from "../components/ThoughtListItem.astro";
 import { getVisibleThoughts } from "../lib/thoughts";
+import { photoSeries } from "../lib/photos";
 
 const recentThoughts = (await getVisibleThoughts()).slice(0, 3);
+const heroSeries = photoSeries[0];
+const recentPhotos = photoSeries.flatMap((series) => series.photos.map((photo) => ({ series, photo }))).slice(0, 4);
 ---
 <BaseLayout title={"Zhaohong Sun"} description={"Zhaohong Sun — freshman Mathematics major at UIUC."} active="about">
+        {heroSeries && (
+          <figure id="home-hero" class="home-hero">
+            <Picture
+              src={heroSeries.hero.image}
+              formats={['avif', 'webp']}
+              fallbackFormat="webp"
+              widths={[480, 960, 1600]}
+              sizes="(max-width: 680px) calc(100vw - 40px), 560px"
+              width={heroSeries.hero.image.width}
+              height={heroSeries.hero.image.height}
+              alt={heroSeries.hero.caption}
+              loading="lazy"
+              decoding="async"
+            />
+            <figcaption>{heroSeries.location} · {heroSeries.date.slice(0, 4)}</figcaption>
+          </figure>
+        )}
+
         <section id="about" class="intro">
           <h1>Zhaohong Sun</h1>
           <p>I am a freshman Mathematics major at the <a href="https://illinois.edu/">University of Illinois Urbana-Champaign</a>. I am interested in the space between precise questions and useful, human-centered tools.</p>
@@ -27,6 +49,30 @@ const recentThoughts = (await getVisibleThoughts()).slice(0, 3);
             <p class="empty-thoughts">No articles yet.</p>
           )}
         </section>
+
+        {recentPhotos.length > 0 && (
+          <section id="recent-photographs" class="section recent-photographs">
+            <p class="section-label">Recent photographs</p>
+            <div class="recent-photo-row">
+              {recentPhotos.map(({ series, photo }) => (
+                <a href="/images/" aria-label={`View photographs from ${series.title_en}: ${photo.caption}`}>
+                  <Picture
+                    src={photo.image}
+                    formats={['avif', 'webp']}
+                    fallbackFormat="webp"
+                    widths={[240, 480, 960]}
+                    sizes="(max-width: 680px) calc((100vw - 64px) / 4), 130px"
+                    width={photo.image.width}
+                    height={photo.image.height}
+                    alt={photo.caption}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </a>
+              ))}
+            </div>
+          </section>
+        )}
 
         <section class="section links">
           <p class="section-label">Elsewhere</p>
