@@ -48,8 +48,7 @@ a:hover, a:focus-visible { color: var(--accent); text-decoration-color: currentC
 nav { display: flex; flex-direction: column; gap: 3px; }
 nav a { color: var(--muted); font: italic 16px/1.6 var(--serif); text-decoration: none; }
 nav a.active, nav a:hover, nav a:focus-visible { color: var(--accent); }
-.sidebar-bottom { margin-top: auto; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
-.side-note { color: var(--muted); font-size: 12px; line-height: 1.4; letter-spacing: .02em; }
+.sidebar-bottom { margin-top: auto; display: flex; align-items: flex-start; }
 .theme-toggle { flex: none; display: grid; place-items: center; width: 40px; height: 40px; margin-left: -9px; padding: 9px; border: 1px solid transparent; border-radius: 50%; background: transparent; color: var(--muted); cursor: pointer; }
 .theme-toggle:hover { color: var(--accent); border-color: var(--rule); }
 .theme-icon { display: block; width: 18px; height: 18px; }
@@ -72,7 +71,6 @@ h1 { font: 600 26px/1.35 var(--serif); letter-spacing: -.025em; margin-bottom: 3
 .project h2 { font-size: 16px; line-height: 1.4; font-weight: 600; margin-bottom: 4px; }
 .project p { color: var(--muted); font-size: 14px; line-height: 1.55; margin: 0; }
 .project-index { color: var(--muted); font-size: 12px; padding-top: 3px; }
-.links { margin-top: 74px; }
 .footer { margin-top: 105px; padding-top: 25px; border-top: 1px solid var(--rule); }
 .footer-meta { color: var(--muted); font-size: 12px !important; margin-top: 54px; }
 .page-list h1 { margin-bottom: 18px; }
@@ -89,7 +87,7 @@ h1 { font: 600 26px/1.35 var(--serif); letter-spacing: -.025em; margin-bottom: 3
   .sidebar { min-height: 0; border-right: 0; border-bottom: 1px solid var(--rule); padding: 0 0 18px; margin-bottom: 41px; display: block; }
   .identity { margin: 0 0 13px; }
   nav { flex-direction: row; flex-wrap: wrap; gap: 0 20px; }
-  .sidebar-bottom { margin-top: 10px; flex-direction: row; align-items: center; justify-content: space-between; }
+  .sidebar-bottom { margin-top: 10px; justify-content: flex-end; }
   .theme-toggle { margin-left: 0; }
   h1 { margin-bottom: 31px; }
   .section { margin-top: 66px; }

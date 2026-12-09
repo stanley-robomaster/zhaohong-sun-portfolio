@@ -17,19 +17,27 @@ test('theme choice overrides the system while an unset choice follows it', async
   assert.equal(resolveTheme('unexpected', true), 'dark');
 });
 
-test('sidebar status and projects visibility come from site config', async () => {
+test('sidebar omits status while projects visibility comes from site config', async () => {
   const { siteConfig } = await import('../src/config.ts');
-  assert.equal(siteConfig.status, 'Now: reading / building...');
+  assert.equal(Object.hasOwn(siteConfig, 'status'), false);
   assert.equal(siteConfig.showProjects, false);
   for (const page of pages) {
     const html = read(`dist/${page}`);
-    assert.match(html, /Now: reading \/ building\.\.\./);
+    assert.doesNotMatch(html, /Now: reading \/ building|class="side-note"/);
     const navigation = html.match(/<nav aria-label="Main navigation">[\s\S]*?<\/nav>/)?.[0];
     assert.ok(navigation, `${page}: navigation is missing`);
     assert.doesNotMatch(navigation, /href="\/projects\/"/);
     assert.match(html, /data-theme-toggle/);
   }
   assert.ok(existsSync(resolve(root, 'dist/projects/index.html')));
+});
+
+test('Elsewhere section and its GitHub link are absent from every page', () => {
+  for (const page of pages) {
+    const html = read(`dist/${page}`);
+    assert.doesNotMatch(html, /Elsewhere|Find the code behind this site on GitHub/);
+    assert.doesNotMatch(html, /github\.com\/stanley-robomaster\/zhaohong-sun-portfolio/);
+  }
 });
 
 test('all HTML pages include complete social metadata and a real image', () => {

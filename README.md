@@ -88,10 +88,10 @@ Write the article here.
 
 ## 修改常用内容
 
-- 状态语：改 `src/config.ts` 中的 `status`。
 - `projects` 导航开关：改 `src/config.ts` 中的 `showProjects`，设为 `true` 或 `false`。
 - 强调色：改 `src/styles/global.css` 中的 `--accent`。浅色主题、深色主题和跟随系统的深色主题各有一处。
 - 首页主图：首页使用日期最新系列的主图。在该系列的 `src/photos/<系列名>/series.json` 中，把要显示的照片标为 `"hero": true`。
+- 首页底部：照片区块后直接显示 `Contact`。联系文字在 `src/layouts/BaseLayout.astro` 中修改。
 
 ## 发布
 
