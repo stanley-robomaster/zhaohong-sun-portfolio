@@ -3,30 +3,28 @@ import { Picture } from "astro:assets";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import ThoughtListItem from "../components/ThoughtListItem.astro";
 import { getVisibleThoughts } from "../lib/thoughts";
-import { photoSeries } from "../lib/photos";
+import { homeHero, photoSeries } from "../lib/photos";
 
 const recentThoughts = (await getVisibleThoughts()).slice(0, 3);
-const heroSeries = photoSeries[0];
 const recentPhotos = photoSeries.flatMap((series) => series.photos.map((photo) => ({ series, photo }))).slice(0, 4);
 ---
 <BaseLayout title={"Zhaohong Sun"} description={"Zhaohong Sun — freshman Mathematics major at UIUC."} active="about">
-        {heroSeries && (
+        {homeHero && (
           <figure id="home-hero" class="home-hero">
             <Picture
-              src={heroSeries.hero.image}
+              src={homeHero.image}
               formats={['avif', 'webp']}
               fallbackFormat="webp"
               widths={[480, 960, 1600]}
               sizes="(max-width: 680px) calc(100vw - 40px), 560px"
-              width={heroSeries.hero.image.width}
-              height={heroSeries.hero.image.height}
-              alt={heroSeries.hero.caption}
+              width={homeHero.image.width}
+              height={homeHero.image.height}
+              alt="Clouds over a lake at dusk"
               loading="eager"
               fetchpriority="high"
               decoding="async"
               data-photo-reveal
             />
-            <figcaption>{heroSeries.location} · {heroSeries.date.slice(0, 4)}</figcaption>
           </figure>
         )}
 
@@ -57,7 +55,7 @@ const recentPhotos = photoSeries.flatMap((series) => series.photos.map((photo) =
             <p class="section-label">Recent photographs</p>
             <div class="recent-photo-row">
               {recentPhotos.map(({ series, photo }) => (
-                <a href="/images/" aria-label={`View photographs from ${series.title_en}: ${photo.caption}`}>
+                <a href="/images/" aria-label={`View photographs from ${series.title_en}`}>
                   <Picture
                     src={photo.image}
                     formats={['avif', 'webp']}
@@ -66,7 +64,7 @@ const recentPhotos = photoSeries.flatMap((series) => series.photos.map((photo) =
                     sizes="(max-width: 680px) calc((100vw - 64px) / 4), 130px"
                     width={photo.image.width}
                     height={photo.image.height}
-                    alt={photo.caption}
+                    alt={photo.caption ?? ""}
                     loading="lazy"
                     decoding="async"
                     data-photo-reveal

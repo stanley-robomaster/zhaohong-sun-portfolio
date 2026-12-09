@@ -1,0 +1,31 @@
+{
+  "title": "建筑与空间",
+  "title_en": "Architecture and Space",
+  "cover": "photo-22.jpg",
+  "photos": [
+    {
+      "file": "photo-3.jpg"
+    },
+    {
+      "file": "photo-9.jpg"
+    },
+    {
+      "file": "photo-10.jpg"
+    },
+    {
+      "file": "photo-11.jpg"
+    },
+    {
+      "file": "photo-18.jpg"
+    },
+    {
+      "file": "photo-22.jpg"
+    },
+    {
+      "file": "photo-23.jpg"
+    },
+    {
+      "file": "photo-24.jpg"
+    }
+  ]
+}

@@ -12,3 +12,4 @@ const photoModules = import.meta.glob<{ default: ImageMetadata }>(
 );
 
 export const photoSeries = buildPhotoCatalog(seriesSources, photoModules);
+export const homeHero = photoSeries.find(({ slug }) => slug === 'sky-and-light')?.hero ?? photoSeries[0]?.hero;

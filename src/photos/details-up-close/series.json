@@ -1,0 +1,16 @@
+{
+  "title": "近处的细节",
+  "title_en": "Details Up Close",
+  "cover": "photo-2.jpg",
+  "photos": [
+    {
+      "file": "photo-2.jpg"
+    },
+    {
+      "file": "photo-5.jpg"
+    },
+    {
+      "file": "photo-20.jpg"
+    }
+  ]
+}

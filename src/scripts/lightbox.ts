@@ -31,6 +31,7 @@ if (imageMount && caption && count && previous && next && closeButton) {
     for (const source of picture.querySelectorAll('source')) source.sizes = '100vw';
     imageMount!.replaceChildren(picture);
     caption!.textContent = trigger.dataset.caption ?? '';
+    caption!.hidden = !trigger.dataset.caption;
     count!.textContent = `${current + 1} / ${group.length}`;
     previous!.disabled = group.length < 2;
     next!.disabled = group.length < 2;

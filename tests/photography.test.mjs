@@ -7,7 +7,9 @@ import sharp from 'sharp';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const read = (path) => readFileSync(resolve(root, path), 'utf8');
-const japanFiles = readdirSync(resolve(root, 'src/photos/2025-japan')).filter((name) => /\.(?:jpe?g|png|webp|avif)$/i.test(name));
+const photoFiles = readdirSync(resolve(root, 'src/photos'), { recursive: true })
+  .filter((name) => /\.jpg$/i.test(name))
+  .map((name) => name.split('/').pop());
 
 test('a new JSON or YAML series is discovered, sorted by date, and keeps photo order', async () => {
   const { buildPhotoCatalog } = await import('../src/lib/photo-catalog.ts');
@@ -34,25 +36,12 @@ test('a new JSON or YAML series is discovered, sorted by date, and keeps photo o
   assert.equal(series[0].hero.file, 'b.jpg');
 });
 
-test('Japan series has the requested public metadata and all 22 photos', () => {
-  const data = JSON.parse(read('src/photos/2025-japan/series.json'));
-  assert.equal(data.title, '日本 · 2025 夏');
-  assert.equal(data.title_en, 'Japan, Summer 2025');
-  assert.equal(data.date, '2025-06');
-  assert.match(data.location, /Osaka.*Kobe.*Kyoto/);
-  assert.ok(data.description);
-  assert.equal(japanFiles.length, 22);
-});
-
-test('images page shows a 22-photo series with responsive optimized pictures and a lightbox', () => {
+test('images page shows four themes and 24 photos with responsive optimized pictures and a lightbox', () => {
   const html = read('dist/images/index.html');
-  assert.match(html, /日本 · 2025 夏/);
-  assert.match(html, /Japan, Summer 2025/);
-  assert.match(html, /Osaka.*Kobe.*Kyoto/);
-  assert.match(html, /June 2025/);
+  assert.doesNotMatch(html, /photo-series-meta|data-caption=|Japan, Summer 2025/);
   const pictures = [...html.matchAll(/<picture\b[\s\S]*?<\/picture>/g)].map((match) => match[0]);
-  assert.equal(pictures.length, 22);
-  assert.equal([...html.matchAll(/data-lightbox-item=/g)].length, 22);
+  assert.equal(pictures.length, 24);
+  assert.equal([...html.matchAll(/data-lightbox-item=/g)].length, 24);
   assert.match(html, /<dialog\b[^>]*id="photo-lightbox"/);
   assert.match(html, /id="lightbox-count"/);
   for (const picture of pictures) {
@@ -65,15 +54,15 @@ test('images page shows a 22-photo series with responsive optimized pictures and
     assert.match(picture, /480w/);
     assert.match(picture, /960w/);
   }
-  for (const file of japanFiles) assert.ok(html.includes(file.replace(/\.[^.]+$/, '')), `Missing ${file}`);
+  for (const file of photoFiles) assert.ok(html.includes(file.replace(/\.[^.]+$/, '')), `Missing ${file}`);
 });
 
-test('home shows the Japan hero, a location and year caption, and four recent photographs', () => {
+test('home shows the chosen hero without a location or date and four recent photographs', () => {
   const html = read('dist/index.html');
   const hero = html.match(/<figure id="home-hero"[\s\S]*?<\/figure>/)?.[0];
   assert.ok(hero);
-  assert.match(hero, /sunset-roller-coaster/);
-  assert.match(hero, /Osaka.*Kobe.*Kyoto.*2025/);
+  assert.match(hero, /photo-1\./);
+  assert.doesNotMatch(hero, /figcaption/);
   const recent = html.match(/<section id="recent-photographs"[\s\S]*?<\/section>/)?.[0];
   assert.ok(recent);
   assert.match(recent, /Recent photographs/);
@@ -81,18 +70,19 @@ test('home shows the Japan hero, a location and year caption, and four recent ph
   assert.equal([...recent.matchAll(/href="\/images\/"/g)].length, 4);
 });
 
-test('published photo variants have no EXIF or XMP metadata', async () => {
+test('published photo variants have no EXIF, XMP, or IPTC metadata', async () => {
   const assetDir = resolve(root, 'dist/_astro');
   assert.ok(existsSync(assetDir));
   const assets = readdirSync(assetDir).filter((name) =>
-    japanFiles.some((file) => name.startsWith(file.replace(/\.[^.]+$/, '') + '.')) &&
+    photoFiles.some((file) => name.startsWith(file.replace(/\.[^.]+$/, '') + '.')) &&
     /\.(?:avif|webp)$/i.test(name)
   );
-  assert.ok(assets.length >= 44, 'Expected AVIF and WebP variants');
+  assert.ok(assets.length >= 48, 'Expected AVIF and WebP variants');
   for (const file of assets) {
     const metadata = await sharp(resolve(assetDir, file)).metadata();
     assert.equal(metadata.exif, undefined, `${file} contains EXIF`);
+    assert.equal(metadata.iptc, undefined);
     assert.equal(metadata.xmp, undefined, `${file} contains XMP`);
   }
-  assert.ok(!readdirSync(assetDir).some((name) => japanFiles.includes(name)), 'Original JPEG was published');
+  assert.ok(!readdirSync(assetDir).some((name) => photoFiles.includes(name)), 'Original JPEG was published');
 });

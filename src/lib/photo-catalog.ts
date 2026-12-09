@@ -2,7 +2,7 @@ import YAML from 'yaml';
 
 export interface SeriesPhoto {
   file: string;
-  caption: string;
+  caption?: string;
   image: ImageMetadata;
 }
 
@@ -10,10 +10,10 @@ export interface PhotoSeries {
   slug: string;
   title: string;
   title_en: string;
-  date: string;
-  dateLabel: string;
-  location: string;
-  description: string;
+  date?: string;
+  dateLabel?: string;
+  location?: string;
+  description?: string;
   photos: SeriesPhoto[];
   cover: SeriesPhoto;
   hero: SeriesPhoto;
@@ -48,11 +48,6 @@ function dateLabel(date: string): string {
   }).format(value);
 }
 
-function fallbackCaption(file: string): string {
-  const words = file.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ');
-  return words.charAt(0).toUpperCase() + words.slice(1);
-}
-
 export function buildPhotoCatalog(sources: SeriesSource, images: ImageModules): PhotoSeries[] {
   const imageGroups = new Map<string, Map<string, ImageMetadata>>();
   for (const [path, module] of Object.entries(images)) {
@@ -72,10 +67,10 @@ export function buildPhotoCatalog(sources: SeriesSource, images: ImageModules): 
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new Error(`${path}: invalid series metadata`);
     const title = required(raw.title, 'title', path);
     const title_en = required(raw.title_en, 'title_en', path);
-    const date = required(raw.date, 'date', path);
-    if (!/^\d{4}-\d{2}(?:-\d{2})?$/.test(date)) throw new Error(`${path}: date must use YYYY-MM or YYYY-MM-DD`);
-    const location = required(raw.location, 'location', path);
-    const description = required(raw.description, 'description', path);
+    const date = optional(raw.date, 'date', path);
+    if (date && !/^\d{4}-\d{2}(?:-\d{2})?$/.test(date)) throw new Error(`${path}: date must use YYYY-MM or YYYY-MM-DD`);
+    const location = optional(raw.location, 'location', path);
+    const description = optional(raw.description, 'description', path);
     const available = imageGroups.get(slug) ?? new Map();
     if (available.size === 0) throw new Error(`${path}: series has no photos`);
     if (raw.photos !== undefined && !Array.isArray(raw.photos)) throw new Error(`${path}: photos must be an array`);
@@ -92,21 +87,21 @@ export function buildPhotoCatalog(sources: SeriesSource, images: ImageModules): 
       if (!image) throw new Error(`${path}: photo ${file} does not exist`);
       listed.add(file);
       if (item.hero === true) markedHero = file;
-      photos.push({ file, image, caption: optional(item.caption, 'photos.caption', path) ?? fallbackCaption(file) });
+      photos.push({ file, image, caption: optional(item.caption, 'photos.caption', path) });
     }
     for (const file of [...available.keys()].filter((file) => !listed.has(file)).sort((a, b) => a.localeCompare(b))) {
-      photos.push({ file, image: available.get(file)!, caption: fallbackCaption(file) });
+      photos.push({ file, image: available.get(file)! });
     }
     const coverFile = optional(raw.cover, 'cover', path) ?? photos[0].file;
     const heroFile = optional(raw.hero, 'hero', path) ?? markedHero ?? coverFile;
     const cover = photos.find((photo) => photo.file === coverFile);
     const hero = photos.find((photo) => photo.file === heroFile);
     if (!cover || !hero) throw new Error(`${path}: cover or hero photo does not exist`);
-    catalog.push({ slug, title, title_en, date, dateLabel: dateLabel(date), location, description, photos, cover, hero });
+    catalog.push({ slug, title, title_en, date, dateLabel: date ? dateLabel(date) : undefined, location, description, photos, cover, hero });
     imageGroups.delete(slug);
   }
   if (imageGroups.size > 0) {
     throw new Error(`Missing series.json or series.yaml for: ${[...imageGroups.keys()].join(', ')}`);
   }
-  return catalog.sort((a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug));
+  return catalog.sort((a, b) => (b.date ?? '').localeCompare(a.date ?? '') || a.slug.localeCompare(b.slug));
 }

@@ -1,0 +1,28 @@
+{
+  "title": "山水与原野",
+  "title_en": "Mountains, Water, and Fields",
+  "cover": "photo-14.jpg",
+  "photos": [
+    {
+      "file": "photo-6.jpg"
+    },
+    {
+      "file": "photo-7.jpg"
+    },
+    {
+      "file": "photo-8.jpg"
+    },
+    {
+      "file": "photo-14.jpg"
+    },
+    {
+      "file": "photo-15.jpg"
+    },
+    {
+      "file": "photo-17.jpg"
+    },
+    {
+      "file": "photo-19.jpg"
+    }
+  ]
+}

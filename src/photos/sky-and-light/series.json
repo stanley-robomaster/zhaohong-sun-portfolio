@@ -1,0 +1,26 @@
+{
+  "title": "天空与光",
+  "title_en": "Sky and Light",
+  "cover": "photo-13.jpg",
+  "hero": "photo-1.jpg",
+  "photos": [
+    {
+      "file": "photo-1.jpg"
+    },
+    {
+      "file": "photo-4.jpg"
+    },
+    {
+      "file": "photo-12.jpg"
+    },
+    {
+      "file": "photo-13.jpg"
+    },
+    {
+      "file": "photo-16.jpg"
+    },
+    {
+      "file": "photo-21.jpg"
+    }
+  ]
+}
