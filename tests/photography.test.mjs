@@ -106,3 +106,21 @@ test('published photo variants have no EXIF, XMP, or IPTC metadata', async () =>
   }
   assert.ok(!readdirSync(assetDir).some((name) => photoFiles.includes(name)), 'Original JPEG was published');
 });
+
+test('empty optional fields written by the CMS are treated as not set', async () => {
+  const { buildPhotoCatalog } = await import('../src/lib/photo-catalog.ts');
+  const image = { src: '/test.jpg', width: 1200, height: 800, format: 'jpg' };
+  const [series] = buildPhotoCatalog(
+    {
+      '../photos/x/series.json': JSON.stringify({
+        title: 'X', title_en: 'X', description: '', order: null,
+        photos: [{ file: '1.jpg', caption: '', cover: false, hero: false }],
+      }),
+    },
+    { '../photos/x/1.jpg': { default: image } },
+  );
+  assert.equal(series.description, undefined);
+  assert.equal(series.order, undefined);
+  assert.equal(series.photos[0].caption, undefined);
+  assert.equal(series.heroChosen, false);
+});
