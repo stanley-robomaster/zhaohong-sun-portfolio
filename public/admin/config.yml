@@ -6,7 +6,7 @@ backend:
   repo: stanley-robomaster/zhaohong-sun-portfolio
   branch: master
   # GitHub 登录中转（sveltia-cms-auth，部署在 Cloudflare Workers）的地址
-  base_url: https://sveltia-cms-auth.REPLACE-ME.workers.dev
+  base_url: https://sveltia-cms-auth.personal-toolbox.workers.dev
   commit_messages:
     create: '新建 {{collection}}：{{slug}}'
     update: '更新 {{collection}}：{{slug}}'
