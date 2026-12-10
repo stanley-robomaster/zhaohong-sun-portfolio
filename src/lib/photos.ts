@@ -12,4 +12,8 @@ const photoModules = import.meta.glob<{ default: ImageMetadata }>(
 );
 
 export const photoSeries = buildPhotoCatalog(seriesSources, photoModules);
-export const homeHero = photoSeries.find(({ slug }) => slug === 'sky-and-light')?.hero ?? photoSeries[0]?.hero;
+// The home page shows the first photo marked as the home hero; the Light series is the fallback.
+export const homeHero =
+  photoSeries.find(({ heroChosen }) => heroChosen)?.hero ??
+  photoSeries.find(({ slug }) => slug === 'sky-and-light')?.hero ??
+  photoSeries[0]?.hero;

@@ -1,0 +1,116 @@
+# yaml-language-server: $schema=https://unpkg.com/@sveltia/cms/schema/sveltia-cms.json
+# 网页后台（Sveltia CMS）配置。打开 https://sunzhaohong.com/admin/ 使用。
+
+backend:
+  name: github
+  repo: stanley-robomaster/zhaohong-sun-portfolio
+  branch: master
+  # GitHub 登录中转（sveltia-cms-auth，部署在 Cloudflare Workers）的地址
+  base_url: https://sveltia-cms-auth.REPLACE-ME.workers.dev
+  commit_messages:
+    create: '新建 {{collection}}：{{slug}}'
+    update: '更新 {{collection}}：{{slug}}'
+    delete: '删除 {{collection}}：{{slug}}'
+    uploadMedia: '上传 {{path}}'
+    deleteMedia: '删除 {{path}}'
+
+site_url: https://sunzhaohong.com
+display_url: https://sunzhaohong.com
+
+# 默认媒体文件夹（各集合会改成与条目放在同一文件夹）
+media_folder: /public/uploads
+public_folder: /uploads
+
+# 上传时在浏览器里把照片转成 WebP，长边最多 3000px，并去掉 EXIF（含 GPS 位置和拍摄时间）
+media_libraries:
+  default:
+    config:
+      transformations:
+        raster_image:
+          format: webp
+          quality: 90
+          width: 3000
+          height: 3000
+
+collections:
+  - name: thoughts
+    label: 文章
+    label_singular: 文章
+    folder: /src/content/thoughts
+    path: '{{slug}}/index'
+    extension: md
+    format: frontmatter
+    create: true
+    delete: true
+    slug: '{{fields.slug}}'
+    identifier_field: title
+    summary: '{{title}}（{{date}}）'
+    sortable_fields: [date, title]
+    # 文章里的图片和文章放在同一个文件夹
+    media_folder: ''
+    public_folder: ''
+    fields:
+      - { name: title, label: 标题, widget: string }
+      - name: slug
+        label: 网址
+        hint: '文章地址 /thoughts/网址/ 。只用小写英文字母、数字和连字符，例如 my-first-post。发布后不要再改。'
+        widget: string
+        pattern: ['^[a-z0-9]+(-[a-z0-9]+)*$', '只能用小写英文字母、数字和连字符']
+      - name: date
+        label: 日期
+        widget: datetime
+        time_format: false
+        format: YYYY-MM-DD
+        default: '{{now}}'
+      - name: lang
+        label: 语言
+        widget: select
+        options: [{ label: 中文, value: zh }, { label: English, value: en }]
+        default: zh
+      - { name: description, label: 简介, widget: text, required: false, hint: 一句话介绍，用在文章列表和分享卡片里 }
+      - { name: tags, label: 标签, widget: list, required: false }
+      - { name: cover, label: 分享图, widget: image, required: false, hint: 可选。分享链接时显示的图片 }
+      - name: draft
+        label: 草稿（勾选后不会出现在网站上）
+        widget: boolean
+        default: false
+      - { name: body, label: 正文, widget: richtext }
+
+  - name: photos
+    label: 照片
+    label_singular: 照片主题
+    folder: /src/photos
+    path: '{{slug}}/series'
+    extension: json
+    format: json
+    create: true
+    delete: true
+    slug: '{{title_en}}'
+    identifier_field: title
+    summary: '{{title}} · {{title_en}}'
+    # 照片和这个主题的 series.json 放在同一个文件夹
+    media_folder: ''
+    public_folder: ''
+    editor:
+      preview: false
+    fields:
+      - { name: title, label: 主题（中文）, widget: string, hint: 例如：光 }
+      - { name: title_en, label: 主题（英文）, widget: string, hint: 例如：Light。新建主题时也用它生成文件夹名 }
+      - { name: description, label: 说明, widget: text, required: false }
+      - name: order
+        label: 排序
+        widget: number
+        value_type: int
+        required: false
+        hint: 可选。数字小的主题排在照片页前面；不填的排在后面
+      - name: photos
+        label: 照片
+        label_singular: 照片
+        widget: list
+        summary: '{{fields.file}}'
+        hint: 拖动可调整顺序。从列表里删掉的照片不会再显示。
+        fields:
+          - { name: file, label: 照片, widget: image }
+          - { name: caption, label: 图注, widget: string, required: false, hint: 可选。点开大图时显示，也作为图片的文字描述 }
+          - { name: cover, label: 设为这个主题的封面, widget: boolean, default: false, required: false }
+          - { name: hero, label: 设为首页大图, widget: boolean, default: false, required: false, hint: 整个网站只勾一张 }

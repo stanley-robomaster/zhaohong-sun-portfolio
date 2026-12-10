@@ -19,9 +19,20 @@ npm run build && npm run preview
 
 打开终端显示的预览地址，检查首页、文章、照片和 404 页面。构建完成后，在另一个终端运行 `npm test`；测试会读取 `dist/`。结束预览时按 `Ctrl+C`。
 
+## 网页后台（推荐）
+
+打开 <https://sunzhaohong.com/admin/>，用 GitHub 账号登录，就能在网页里写文章、换照片，不用自己建文件或改 json。点「保存」后，后台会直接提交到 `master`，GitHub Actions 约 1–3 分钟后更新网站。
+
+- **写文章**：进「文章」→「新建」。「网址」只用小写英文、数字和连字符，例如 `my-first-post`，对应 `/thoughts/my-first-post/`。勾选「草稿」时文章不会出现在网站上。正文里可以直接插图，图片会和文章存在同一个文件夹 `src/content/thoughts/<网址>/`。
+- **换照片**：进「照片」→ 选一个主题。拖进照片上传，拖动调整顺序，从列表删掉的照片不会再显示。每个主题勾一张「封面」；整个网站勾一张「首页大图」。「排序」数字小的主题排在前面。
+- **上传的照片**会在浏览器里转成 WebP（长边最多 3000px），并去掉 EXIF 信息，包括 GPS 位置和拍摄时间。
+- 后台配置在 `public/admin/config.yml`。登录要经过 Cloudflare Workers 上的 `sveltia-cms-auth`，地址写在配置的 `backend.base_url`。
+
+下面是手动改文件的方法，后台出问题时也可以这样改。
+
 ## 发新文章
 
-在 `src/content/thoughts/` 新建 `.md` 文件。文件名会成为文章地址的一部分，例如 `my-note.md` 对应 `/thoughts/my-note/`。文件名不要与已有文章重复。
+在 `src/content/thoughts/` 新建 `.md` 文件。文件名会成为文章地址的一部分，例如 `my-note.md` 对应 `/thoughts/my-note/`。文件名不要与已有文章重复。后台新建的文章存成 `src/content/thoughts/<网址>/index.md`，地址由 frontmatter 里的 `slug` 决定。
 
 中文文章模板：
 
@@ -60,37 +71,28 @@ Write the article here.
 
 ## 加一组新照片
 
-新建 `src/photos/<系列名>/`，把照片放进去，再新建 `series.json`。例如 `src/photos/2026-campus/series.json`：
+新建 `src/photos/<主题名>/`，把照片放进去，再新建 `series.json`。例如 `src/photos/campus/series.json`：
 
 ```json
 {
-  "title": "校园 · 2026",
-  "title_en": "Campus, 2026",
-  "date": "2026-09",
-  "location": "Urbana, Illinois",
+  "title": "校园",
+  "title_en": "Campus",
   "description": "校园里的照片。",
-  "cover": "first-photo.jpg",
+  "order": 5,
   "photos": [
-    {
-      "file": "first-photo.jpg",
-      "caption": "第一张照片的图注",
-      "hero": true
-    },
-    {
-      "file": "second-photo.jpg",
-      "caption": "第二张照片的图注"
-    }
+    { "file": "first-photo.jpg", "caption": "第一张照片的图注", "cover": true },
+    { "file": "second-photo.jpg", "hero": true }
   ]
 }
 ```
 
-`photos` 数组的顺序就是展示顺序。把每张照片都列进去，文件名要与实际文件一致。每张可写 `caption`；在想用作主图的照片上写一次 `"hero": true`。`cover` 是系列封面字段；未设置 `hero` 时，封面也会作为主图。`date` 可用 `YYYY-MM` 或 `YYYY-MM-DD`；日期越新，系列越靠前。建议原图长边为 2000–3000px。构建时会生成适合网页的图片版本。
+`photos` 数组的顺序就是展示顺序，只有列出的照片会显示；文件名要与实际文件一致。每张可写 `caption`（点开大图时显示）。`"cover": true` 标出主题封面，不写时用第一张。`"hero": true` 标出首页大图，全站只标一张。`order` 可选，数字小的主题排在前面。为保护隐私，不写拍摄地点和日期。建议原图长边为 2000–3000px，构建时会生成适合网页的图片版本。
 
 ## 修改常用内容
 
 - `projects` 导航开关：改 `src/config.ts` 中的 `showProjects`，设为 `true` 或 `false`。
 - 强调色：改 `src/styles/global.css` 中的 `--accent`。浅色主题、深色主题和跟随系统的深色主题各有一处。
-- 首页主图：首页使用日期最新系列的主图。在该系列的 `src/photos/<系列名>/series.json` 中，把要显示的照片标为 `"hero": true`。
+- 首页主图：在后台「照片」里给一张照片勾「设为首页大图」，或在对应 `series.json` 里把它标为 `"hero": true`。
 - 首页底部：照片区块后直接显示 `Contact`。联系文字在 `src/layouts/BaseLayout.astro` 中修改。
 
 ## 发布
