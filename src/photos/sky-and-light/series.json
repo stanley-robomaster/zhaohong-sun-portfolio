@@ -1,11 +1,10 @@
 {
   "title": "光",
   "title_en": "Light",
-  "cover": "photo-13.jpg",
-  "hero": "photo-1.jpg",
   "photos": [
     {
-      "file": "photo-1.jpg"
+      "file": "photo-1.jpg",
+      "hero": true
     },
     {
       "file": "photo-4.jpg"
@@ -14,7 +13,8 @@
       "file": "photo-12.jpg"
     },
     {
-      "file": "photo-13.jpg"
+      "file": "photo-13.jpg",
+      "cover": true
     },
     {
       "file": "photo-16.jpg"

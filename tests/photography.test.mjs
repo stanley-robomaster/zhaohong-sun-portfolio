@@ -11,7 +11,7 @@ const photoFiles = readdirSync(resolve(root, 'src/photos'), { recursive: true })
   .filter((name) => /\.jpg$/i.test(name))
   .map((name) => name.split('/').pop());
 
-test('a new JSON or YAML series is discovered, sorted by date, and keeps photo order', async () => {
+test('a new JSON or YAML series is discovered, sorted by date, keeps photo order, and hides unlisted files', async () => {
   const { buildPhotoCatalog } = await import('../src/lib/photo-catalog.ts');
   const image = { src: '/test.jpg', width: 1200, height: 800, format: 'jpg' };
   const series = buildPhotoCatalog(
@@ -20,7 +20,7 @@ test('a new JSON or YAML series is discovered, sorted by date, and keeps photo o
         title: 'Old', title_en: 'Old', date: '2024-02', location: 'Old place',
         description: 'Older photographs.', photos: [{ file: 'z.jpg', caption: 'First' }]
       }),
-      '../photos/new/series.yaml': 'title: New\ntitle_en: New\ndate: 2025-06\nlocation: New place\ndescription: Newer photographs.\ncover: c.jpg\nphotos:\n  - file: b.jpg\n    caption: Chosen second\n    hero: true\n'
+      '../photos/new/series.yaml': 'title: New\ntitle_en: New\ndate: 2025-06\nlocation: New place\ndescription: Newer photographs.\nphotos:\n  - file: b.jpg\n    caption: Chosen second\n    hero: true\n  - file: c.jpg\n    cover: true\n'
     },
     {
       '../photos/old/z.jpg': { default: image },
@@ -30,10 +30,30 @@ test('a new JSON or YAML series is discovered, sorted by date, and keeps photo o
     }
   );
   assert.deepEqual(series.map((item) => item.slug), ['new', 'old']);
-  assert.deepEqual(series[0].photos.map((photo) => photo.file), ['b.jpg', 'a.jpg', 'c.jpg']);
+  assert.deepEqual(series[0].photos.map((photo) => photo.file), ['b.jpg', 'c.jpg']);
   assert.equal(series[0].photos[0].caption, 'Chosen second');
   assert.equal(series[0].cover.file, 'c.jpg');
   assert.equal(series[0].hero.file, 'b.jpg');
+  assert.equal(series[0].heroChosen, true);
+  assert.equal(series[1].heroChosen, false);
+});
+
+test('series order puts numbered series first, then newer dates', async () => {
+  const { buildPhotoCatalog } = await import('../src/lib/photo-catalog.ts');
+  const image = { src: '/test.jpg', width: 1200, height: 800, format: 'jpg' };
+  const series = buildPhotoCatalog(
+    {
+      '../photos/a/series.json': JSON.stringify({ title: 'A', title_en: 'A' }),
+      '../photos/b/series.json': JSON.stringify({ title: 'B', title_en: 'B', order: 2 }),
+      '../photos/c/series.json': JSON.stringify({ title: 'C', title_en: 'C', order: 1 }),
+    },
+    {
+      '../photos/a/1.jpg': { default: image },
+      '../photos/b/1.jpg': { default: image },
+      '../photos/c/1.jpg': { default: image },
+    },
+  );
+  assert.deepEqual(series.map((item) => item.slug), ['c', 'b', 'a']);
 });
 
 test('images page shows four themes and 24 photos with responsive optimized pictures and a lightbox', () => {

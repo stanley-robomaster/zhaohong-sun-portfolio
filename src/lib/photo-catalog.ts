@@ -14,9 +14,11 @@ export interface PhotoSeries {
   dateLabel?: string;
   location?: string;
   description?: string;
+  order?: number;
   photos: SeriesPhoto[];
   cover: SeriesPhoto;
   hero: SeriesPhoto;
+  heroChosen: boolean;
 }
 
 type ImageModules = Record<string, { default: ImageMetadata }>;
@@ -71,6 +73,10 @@ export function buildPhotoCatalog(sources: SeriesSource, images: ImageModules): 
     if (date && !/^\d{4}-\d{2}(?:-\d{2})?$/.test(date)) throw new Error(`${path}: date must use YYYY-MM or YYYY-MM-DD`);
     const location = optional(raw.location, 'location', path);
     const description = optional(raw.description, 'description', path);
+    if (raw.order !== undefined && raw.order !== null && (typeof raw.order !== 'number' || !Number.isFinite(raw.order))) {
+      throw new Error(`${path}: order must be a number`);
+    }
+    const order = typeof raw.order === 'number' ? raw.order : undefined;
     const available = imageGroups.get(slug) ?? new Map();
     if (available.size === 0) throw new Error(`${path}: series has no photos`);
     if (raw.photos !== undefined && !Array.isArray(raw.photos)) throw new Error(`${path}: photos must be an array`);
@@ -78,6 +84,7 @@ export function buildPhotoCatalog(sources: SeriesSource, images: ImageModules): 
     const listed = new Set<string>();
     const photos: SeriesPhoto[] = [];
     let markedHero: string | undefined;
+    let markedCover: string | undefined;
     for (const entry of (raw.photos as unknown[] | undefined) ?? []) {
       if (!entry || typeof entry !== 'object' || Array.isArray(entry)) throw new Error(`${path}: invalid photo entry`);
       const item = entry as Record<string, unknown>;
@@ -87,21 +94,36 @@ export function buildPhotoCatalog(sources: SeriesSource, images: ImageModules): 
       if (!image) throw new Error(`${path}: photo ${file} does not exist`);
       listed.add(file);
       if (item.hero === true) markedHero = file;
+      if (item.cover === true) markedCover = file;
       photos.push({ file, image, caption: optional(item.caption, 'photos.caption', path) });
     }
-    for (const file of [...available.keys()].filter((file) => !listed.has(file)).sort((a, b) => a.localeCompare(b))) {
-      photos.push({ file, image: available.get(file)! });
+    // Without a photos list, show every image in the folder. With a list, show only the
+    // listed photos, so removing a photo in the CMS hides it even if the file stays.
+    if (raw.photos === undefined) {
+      for (const file of [...available.keys()].sort((a, b) => a.localeCompare(b))) {
+        photos.push({ file, image: available.get(file)! });
+      }
     }
-    const coverFile = optional(raw.cover, 'cover', path) ?? photos[0].file;
-    const heroFile = optional(raw.hero, 'hero', path) ?? markedHero ?? coverFile;
+    if (photos.length === 0) throw new Error(`${path}: series lists no photos`);
+    const chosenHero = optional(raw.hero, 'hero', path) ?? markedHero;
+    const coverFile = optional(raw.cover, 'cover', path) ?? markedCover ?? photos[0].file;
+    const heroFile = chosenHero ?? coverFile;
     const cover = photos.find((photo) => photo.file === coverFile);
     const hero = photos.find((photo) => photo.file === heroFile);
     if (!cover || !hero) throw new Error(`${path}: cover or hero photo does not exist`);
-    catalog.push({ slug, title, title_en, date, dateLabel: date ? dateLabel(date) : undefined, location, description, photos, cover, hero });
+    catalog.push({
+      slug, title, title_en, date, dateLabel: date ? dateLabel(date) : undefined, location, description, order,
+      photos, cover, hero, heroChosen: chosenHero !== undefined,
+    });
     imageGroups.delete(slug);
   }
   if (imageGroups.size > 0) {
     throw new Error(`Missing series.json or series.yaml for: ${[...imageGroups.keys()].join(', ')}`);
   }
-  return catalog.sort((a, b) => (b.date ?? '').localeCompare(a.date ?? '') || a.slug.localeCompare(b.slug));
+  return catalog.sort(
+    (a, b) =>
+      (a.order ?? Infinity) - (b.order ?? Infinity) ||
+      (b.date ?? '').localeCompare(a.date ?? '') ||
+      a.slug.localeCompare(b.slug),
+  );
 }

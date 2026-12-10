@@ -1,10 +1,10 @@
 {
   "title": "色",
   "title_en": "Color",
-  "cover": "photo-2.jpg",
   "photos": [
     {
-      "file": "photo-2.jpg"
+      "file": "photo-2.jpg",
+      "cover": true
     },
     {
       "file": "photo-5.jpg"

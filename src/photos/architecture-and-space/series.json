@@ -1,7 +1,6 @@
 {
   "title": "构",
   "title_en": "Structure",
-  "cover": "photo-22.jpg",
   "photos": [
     {
       "file": "photo-3.jpg"
@@ -19,7 +18,8 @@
       "file": "photo-18.jpg"
     },
     {
-      "file": "photo-22.jpg"
+      "file": "photo-22.jpg",
+      "cover": true
     },
     {
       "file": "photo-23.jpg"
