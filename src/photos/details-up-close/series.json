@@ -1,16 +1,32 @@
 {
   "title": "色",
   "title_en": "Color",
+  "description": "",
+  "order": null,
   "photos": [
     {
       "file": "photo-2.jpg",
-      "cover": true
+      "caption": "",
+      "cover": true,
+      "hero": false
     },
     {
-      "file": "photo-5.jpg"
+      "file": "photo-5.jpg",
+      "caption": "",
+      "cover": false,
+      "hero": false
     },
     {
-      "file": "photo-20.jpg"
+      "file": "photo-20.jpg",
+      "caption": "",
+      "cover": false,
+      "hero": false
+    },
+    {
+      "file": "photo-19.jpg",
+      "caption": "",
+      "cover": false,
+      "hero": false
     }
   ]
 }
