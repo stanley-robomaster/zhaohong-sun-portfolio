@@ -34,8 +34,11 @@ function required(value: unknown, field: string, path: string): string {
   return value.trim();
 }
 
+// The CMS writes empty optional fields as "" or null; treat those as not set.
 function optional(value: unknown, field: string, path: string): string | undefined {
-  return value === undefined ? undefined : required(value, field, path);
+  if (value === undefined || value === null) return undefined;
+  if (typeof value === 'string' && !value.trim()) return undefined;
+  return required(value, field, path);
 }
 
 function dateLabel(date: string): string {
