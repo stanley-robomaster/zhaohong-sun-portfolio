@@ -1,28 +1,44 @@
 {
   "title": "山",
   "title_en": "Mountains",
+  "description": "",
+  "order": null,
   "photos": [
     {
-      "file": "photo-6.jpg"
+      "file": "photo-6.jpg",
+      "caption": "",
+      "cover": false,
+      "hero": false
     },
     {
-      "file": "photo-7.jpg"
+      "file": "photo-7.jpg",
+      "caption": "",
+      "cover": false,
+      "hero": false
     },
     {
-      "file": "photo-8.jpg"
+      "file": "photo-8.jpg",
+      "caption": "",
+      "cover": false,
+      "hero": false
     },
     {
       "file": "photo-14.jpg",
-      "cover": true
+      "caption": "",
+      "cover": true,
+      "hero": false
     },
     {
-      "file": "photo-15.jpg"
+      "file": "photo-15.jpg",
+      "caption": "",
+      "cover": false,
+      "hero": false
     },
     {
-      "file": "photo-17.jpg"
-    },
-    {
-      "file": "photo-19.jpg"
+      "file": "photo-17.jpg",
+      "caption": "",
+      "cover": false,
+      "hero": false
     }
   ]
 }
