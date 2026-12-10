@@ -1,26 +1,50 @@
 {
   "title": "光",
   "title_en": "Light",
+  "description": "",
+  "order": null,
   "photos": [
     {
       "file": "photo-1.jpg",
+      "caption": "",
+      "cover": false,
       "hero": true
     },
     {
-      "file": "photo-4.jpg"
+      "file": "photo-4.jpg",
+      "caption": "",
+      "cover": false,
+      "hero": false
     },
     {
-      "file": "photo-12.jpg"
+      "file": "photo-12.jpg",
+      "caption": "",
+      "cover": false,
+      "hero": false
     },
     {
       "file": "photo-13.jpg",
-      "cover": true
+      "caption": "",
+      "cover": true,
+      "hero": false
     },
     {
-      "file": "photo-16.jpg"
+      "file": "photo-16.jpg",
+      "caption": "",
+      "cover": false,
+      "hero": false
     },
     {
-      "file": "photo-21.jpg"
+      "file": "photo-21.jpg",
+      "caption": "",
+      "cover": false,
+      "hero": false
+    },
+    {
+      "file": "photo-5.jpg",
+      "caption": "",
+      "cover": false,
+      "hero": false
     }
   ]
 }
