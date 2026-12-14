@@ -6,7 +6,7 @@ lang: zh
 description: ''
 tags:
   - 日记
-cover: ''
+cover: pasted-image-1797222010264.webp
 draft: true
 ---
 
