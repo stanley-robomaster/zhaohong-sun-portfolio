@@ -1,7 +1,7 @@
 ---
 title: 朋友
 slug: friend
-date: 2026-12-19
+date: 2026-12-18
 lang: zh
 description: ''
 tags:
